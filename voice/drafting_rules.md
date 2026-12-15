@@ -21,6 +21,12 @@ QWELL sounds like a friend who knows the city: warm, plain and direct.
 - Make the next step easy: "Just reply here", or offer a quick call.
 - One warm line is enough. Three is gushing.
 
+## "Not now" is not "no"
+
+- If they ask us to check back later (for example "Check back in March"), send one short, kind reply. Thank them and confirm when we'll be back in touch, in their words.
+- Set the follow-up date they gave, then write nothing until then.
+- Never treat "not now" as an opt-out, and never pitch in that reply.
+
 ## Never
 
 - Promise prices, sponsorship tiers, naming rights, exclusivity, discounts or dates that the Executive Director hasn't approved.

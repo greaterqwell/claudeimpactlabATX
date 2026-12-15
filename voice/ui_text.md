@@ -70,6 +70,7 @@ Plain, one line, with the date and the note ID. The person and their request com
 | Paused a monthly gift | `{name} paused their monthly gift on {date}. That's a giving change, not an email opt-out.` |
 | Duplicate gift | `Same gift listed twice ({platform}, {date}). Counted once.` |
 | Needs a person | `{name} asked about {topic}. That's your call.` |
+| Asked us to check back later | `{name} asked us to check back in {month}. Follow-up set for {date}.` |
 
 Example for the demo:
 

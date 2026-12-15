@@ -3,18 +3,47 @@
 ## 1. Team and track
 
 - Team name: _(fill in)_
-- Team members: Ana _(add others)_
+- Team members: Ana (AnaEkman), Rajesh (rajeshdaruru), Ryan, Eilon
 - Track: Revenue and Community Manager Agents
 - How far we got: the full minimum demo, plus the donor path of the full brief for Alex (de-duplication, capacity, pause, program updates, 2026 summary), plus triage of all 14 prospect notes.
 - The QWELL user: the Executive Director, with the CRO and CFO as owners of routine follow-up and receipts.
 
-**Summary.** A small local website for QWELL's Executive Director (`python -m agents.web`). Three agents feed one short update for the Executive Director. The Community Manager agent reads every prospect note and says who is ready for follow-up, who needs a person and who must not be contacted, quoting the exact words behind each call and drafting replies for approval. The thank-you agent sends every Giving Tuesday donor a note on what their gift made possible, tailored to their relationship with QWELL, and alerts the team when someone needs a person. The Revenue agent records each gift once across ActBlue for Charities and BetterUnite, follows Alex through several simulated weeks and keeps appeals, program updates and capacity apart. Routine follow-up keeps moving between volunteer shifts, and nobody gets an ask they already turned down.
+**Summary.** QWELL's Executive Director opens one short update and sees who should hear from QWELL next, what QWELL can say, and where a person needs to step in. Rajesh's business partner agent and dashboards are in `track2_agent/` (branch `demo-branch`); the donor, thank-you and director agents are in `agents/` (branch `ana_ekman_changes`). Both will be merged into main right after submission.
+
+### The four parts
+Four parts feed the update, and each is described the same way.
+
+**1. Business follow-up agent (business partners)**
+- **What it does:** Claude Opus 5.5 reads each business's notes and replies and sorts it into ready, needs a person, waiting, or no outreach.
+- **Checks:** every quote must match the source word for word, the weekday must match the date, and opt-out, do-not-contact, terms, crisis and sponsor-tier rules are enforced before any draft appears.
+- **Demo:** Juniper Co-op is ready, Blue Lantern goes to the director, and Cedar Studio is suppressed.
+- **Run and cost:** `python track2_agent/agent.py`, about $0.05 a run. A person approves each draft.
+
+**2. Business support dashboard and outreach page**
+- **What it does:** scores how likely each local business is to support QWELL (0 to 100) from public, synthetic evidence, weighted by confidence and recency. The outreach page lets the team draft, approve and record outcomes (Supported, Needs more details, Discard).
+- **Checks:** it never uses political, identity, giving or company-size data. It marks duplicates, declines, closures and cases a person should look at first, and the server refuses anything the rules block.
+- **Demo:** the team works the scored list from the page, and each outcome is saved.
+- **Run and cost:** `python track2_agent/build_support_data.py`, then `python track2_agent/dashboard_server.py` (port 8790). Scoring runs in code for $0.00.
+
+**3. Revenue agent (donors)**
+- **What it does:** records each gift once across ActBlue for Charities and BetterUnite, and follows donor Alex through the scenario clock.
+- **Checks:** repeated receipts and cross-platform gifts are matched on email, day and amount. Appeals and program updates follow separate permissions, capacity is never scored, and the outbox refuses a paused appeal.
+- **Demo:** Alex's Dec 1 gift and D0060's gift are each recorded once (`tools/score_dedupe.py` prints PASS). The year-end appeal is withheld after the Dec 8 pause while program updates continue, and the 2026 summary is two gifts totalling $50.00.
+- **Run and cost:** `python -m agents demo`. It runs on templates for $0.00.
+
+**4. Thank-you agent (stewardship)**
+- **What it does:** sends every Giving Tuesday donor a note on what their gift made possible, using an approved update that fits their relationship with QWELL (volunteer, monthly, first gift or returning).
+- **Checks:** it skips do-not-contact donors and anyone who hasn't opted in to program updates. It holds donors who complained or unsubscribed, and it alerts the team when a reply needs a person.
+- **Demo:** 47 of 64 donors get a note, 17 get the receipt only, and 2 alerts go to the team (a tax ID question and a complaint about too many emails).
+- **Run and cost:** part of `python -m agents demo`; the director page is `python -m agents.web`. Claude Haiku 5.5 can optionally polish personal notes, and a note is rejected if Claude adds any number that isn't in the data. Under $0.01 a month at about 60 gifts a month.
+
+A person approves every message, from the outreach page or the director page with Edit, Approve and Pause buttons. Nothing is ever sent: approved drafts go to the mock outbox.
 
 ## 2. The demo
 
 - Starting point: `python mock-api/server.py`, then `python -m agents.web` (http://127.0.0.1:8800), or from the command line `python -m agents minimum` (clock at the event day, Dec 14) and `python -m agents demo` (clean reset, then the clock from Nov 2 to Jan 13). Uses `/fundraising/prospect-notes`, `/fundraising/platform-exports/actblue`, `/fundraising/capacity/D-ALEX`, `/fundraising/program-updates`, `/contact-preferences`, `/story/alex/profile`, `/clock`, `/outbox`.
 - Steps: (1) Juniper Co-op is ready: "Could you send a one-page sponsorship overview by Friday?" (PN14, Monday Dec 14, so due Friday Dec 18; owner CRO). A short personal draft waits in `out/drafts/juniper-reply.md`; the director edits it and runs `python -m agents approve juniper-reply`. (2) Blue Lantern's "does $500 buy exclusive naming rights?" (PN12) goes to the Executive Director with the original; $500 is below the smallest tier ($1,500). No draft. (3) Cedar Studio's "Please stop contacting us" (PN07) is recorded as a local opt-out, because the do-not-contact list predates it and the outbox would accept a message. No draft. (4) Alex's weeks: gifts recorded once, capacity flagged as interest with no range, the year-end appeal refused after the Dec 8 pause, approved program updates still recorded, and the Jan 12 summary drafted for the CFO: two 2026 gifts, $50.
-- Routine case without the director: 48 Giving Tuesday thank-yous go to the outbox from a template the CRO approved ahead of time; 16 donors get the receipt only because they're on do-not-contact or not opted in to program updates. Alex's program updates also run on their own.
+- Routine case without the director: 47 Giving Tuesday thank-yous go to the outbox from a template the CRO approved ahead of time; 17 donors get the receipt only because they're on do-not-contact, not opted in to program updates, or complained (held, with an alert to the team). Alex's program updates also run on their own.
 - Replay and memory: `state/ledger.json` remembers local opt-outs, gifts already recorded and drafts already approved. A second `approve` is refused, and a rerun never records a gift twice.
 - Planted cases handled: Alex's Dec 1 gift listed twice; D0060's gift on both platforms; Alex's capacity (interest, no range); the Dec 8 pause vs program updates; Jan 3 gift belongs to 2027; Cedar Studio's opt-out not on the list; Nopal & Bloom on the list (PN04); who redeems rewards (PN03); other partners' foot traffic (PN09); patient data (PN11); event table perk (PN08); out-of-office (PN05) and "check back in March" (PN13) kept as waiting, not opt-outs; PU09 never sent.
 - Scorer: `python tools/score_dedupe.py out/duplicates.csv` prints 2 of 2 flagged exactly once, 0 flagged on every copy, 0 wrongly flagged: PASS.
@@ -82,6 +111,6 @@ Approach note: drafts follow a per-audience rules pattern from Ana's channel sal
 
 ## 10. Repo
 
-- Repo URL: _(fill in)_
+- Repo URL: https://github.com/rajeshdaruru/claudeimpactlabATX (branches `demo-branch` and `ana_ekman_changes`, merged into main after submission)
 - MIT License in the repo's root: yes
-- Commit or tag to judge: _(fill in)_
+- Commit or tag to judge: the latest commit on each branch at the 8:00 PM deadline

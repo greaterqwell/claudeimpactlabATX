@@ -34,9 +34,9 @@ A person approves every message, from the outreach dashboard or the director pag
 ## 2. The demo judges see by 8:00
 
 Where the code is:
-- Business partner agent and dashboards: https://github.com/rajeshdaruru/claudeimpactlabATX/tree/demo-branch/track2_agent
-- Donor, thank-you and director agents: https://github.com/rajeshdaruru/claudeimpactlabATX/tree/ana_ekman_changes/agents
-- Both will be merged into `main` right after submission.
+- Everything is on `main`: https://github.com/rajeshdaruru/claudeimpactlabATX
+- Business partner agent and dashboards: `track2_agent/`
+- Donor, thank-you and director agents: `agents/`
 - Live demo page: https://claude.ai/artifact/7kXDsamK7FG8EuGTGtMGE3
 
 What we show:

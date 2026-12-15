@@ -4,7 +4,7 @@ Everything built at the Impact Lab is open source and donated to QWELL. Everythi
 
 ## 1. Team and track
 
-- Team name: **[TEAM NAME]**
+- Team name: **Team JARRE**
 - Team members: Ana (AnaEkman), Rajesh (rajeshdaruru), Ryan (ryanxcharles), Eilon (eilonG-ops), Jamie (JamieAldridge-PM)
 - Track: Revenue and Community Manager Agents
 - How far we got:

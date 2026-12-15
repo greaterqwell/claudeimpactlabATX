@@ -1,0 +1,106 @@
+{
+  "as_of": "2026-12-14",
+  "checked": 163,
+  "statuses": [
+    {
+      "key": "likely",
+      "label": "Likely to support",
+      "count": 16
+    },
+    {
+      "key": "maybe",
+      "label": "Maybe: needs more evidence",
+      "count": 33
+    },
+    {
+      "key": "none",
+      "label": "Not enough evidence",
+      "count": 61
+    },
+    {
+      "key": "partner",
+      "label": "Already a partner",
+      "count": 40
+    },
+    {
+      "key": "person",
+      "label": "A person looks first",
+      "count": 3
+    },
+    {
+      "key": "blocked",
+      "label": "Declined or opted out",
+      "count": 9
+    },
+    {
+      "key": "closed",
+      "label": "Closed",
+      "count": 1
+    },
+    {
+      "key": "duplicate",
+      "label": "Duplicate, merged",
+      "count": 1
+    }
+  ],
+  "pipeline": {
+    "ready": 10,
+    "emailed": 3,
+    "needs_details": 0,
+    "supported": 0,
+    "discarded": 0
+  },
+  "top": [
+    {
+      "name": "Plum & Stem",
+      "kind": "fitness",
+      "score": 70
+    },
+    {
+      "name": "Fern Theater",
+      "kind": "arts",
+      "score": 67
+    },
+    {
+      "name": "Peach Records",
+      "kind": "shop",
+      "score": 65
+    },
+    {
+      "name": "Opal Family Clinic",
+      "kind": "care",
+      "score": 62
+    },
+    {
+      "name": "The Agave Caf\u00e9",
+      "kind": "food & drink",
+      "score": 62
+    }
+  ],
+  "cases": [
+    {
+      "column": "Ready to send",
+      "tone": "good",
+      "name": "Juniper Co-op",
+      "note": "PN14",
+      "quote": "Thanks for the intro! Could you send a one-page sponsorship overview by Friday? Our committee meets next week.",
+      "line": "Draft reply waiting for your OK. Due Friday, December 18. Owner: CRO."
+    },
+    {
+      "column": "Needs you",
+      "tone": "warn",
+      "name": "Blue Lantern",
+      "note": "PN12",
+      "quote": "Quick question before we go further: does $500 buy exclusive naming rights? Something like 'GREATER Round Rock, presented by Blue Lantern.'",
+      "line": "A question about terms. $500 is below the lowest sponsor tier ($1,500). No draft."
+    },
+    {
+      "column": "Do not contact",
+      "tone": "stop",
+      "name": "Cedar Studio",
+      "note": "PN07",
+      "quote": "Please stop contacting us. We're not interested, and we'd rather not get follow-ups.",
+      "line": "Cedar Studio asked us to stop on Dec 8 (PN07). We won't write."
+    }
+  ]
+}

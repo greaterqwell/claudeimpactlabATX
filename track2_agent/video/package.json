@@ -1,0 +1,16 @@
+{
+  "name": "qwell-dashboard-video",
+  "private": true,
+  "description": "Animated QWELL business support dashboard, rendered with Remotion from the pack's synthetic data.",
+  "scripts": {
+    "data": "python3 ../build_support_data.py && python3 make_data.py",
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx QwellDashboard out/qwell-dashboard.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  }
+}

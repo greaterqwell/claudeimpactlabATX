@@ -7,3 +7,8 @@ node_modules/
 venv/
 .DS_Store
 Thumbs.db
+
+# agent run output
+out/
+state/
+__pycache__/

@@ -1,0 +1,4 @@
+business_id,name,stage,source,contact_permission,next_action,owner,follow_up_date,evidence_notes,outbox_id
+BX01,Juniper Co-op,in_conversation: reply due,introduction from a QWELL board member,replied to QWELL; one-to-one reply only,"Send Juniper Co-op's community programs manager the standard one-page sponsorship overview before Friday, without offering any custom terms.",CRO,2026-12-18,PN14;PN10,OB-0001
+BX02,Blue Lantern,waiting on Executive Director,volunteer met the owner at a small-business mixer,replied to QWELL; one-to-one reply only,Director to reply to the Blue Lantern owner about sponsorship options and naming-rights policy without committing to any terms.,Executive Director,,PN12,
+BX03,Cedar Studio,declined (opted out),chamber directory (sample),opted out; do not contact,Don't contact. Opt-out recorded.,Nobody: opted out,,PN07,

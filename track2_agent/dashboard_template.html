@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QWELL business support (synthetic data)</title>
+<style>
+  :root {
+    --ink: #24212B; --muted: rgba(36,33,43,.72); --pink: #E44B7E; --surface: #F5F1EC; --track: #E6E0D9;
+    --card: #fff; --grid: #ece7e1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+         font: 500 16px/24px "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 32px; line-height: 40px; font-weight: 800; margin: 0 0 4px; }
+  h2 { font-size: 20px; line-height: 28px; font-weight: 800; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; line-height: 20px; margin: 0; }
+  .banner { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 999px; background: var(--card);
+            font-size: 14px; font-weight: 600; border: 1px solid var(--track); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 24px 0; }
+  .tile { background: var(--card); border-radius: 16px; padding: 16px; border: 1px solid var(--track); }
+  .tile .v { font-size: 32px; line-height: 40px; font-weight: 800; }
+  .tile .l { font-size: 14px; line-height: 20px; color: var(--muted); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border-radius: 16px; padding: 20px; border: 1px solid var(--track); margin-bottom: 12px; }
+  svg text { font-family: inherit; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  select, input { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--track);
+                  background: var(--surface); color: var(--ink); }
+  input { min-width: 220px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+  th { text-align: left; color: var(--muted); font-weight: 700; padding: 8px; border-bottom: 1px solid var(--track);
+       position: sticky; top: 0; background: var(--card); cursor: pointer; white-space: nowrap; }
+  td { padding: 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: #faf7f4; }
+  tr.detail td { background: #faf7f4; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+         font-size: 11px; color: #fff; flex: none; }
+  .events { margin: 0; padding-left: 18px; }
+  .events li { margin-bottom: 4px; }
+  .btn { font: inherit; font-size: 14px; font-weight: 700; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+         border: 1px solid var(--ink); background: var(--card); color: var(--ink); margin: 4px 6px 4px 0; }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .panel { background: var(--card); border: 1px solid var(--track); border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+  .panel input[type=text], .panel textarea { width: 100%; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px;
+         border: 1px solid var(--track); background: var(--surface); color: var(--ink); }
+  .panel textarea { min-height: 190px; line-height: 20px; }
+  .footer-preview { white-space: pre-wrap; color: var(--muted); font-size: 13px; line-height: 18px; margin: 6px 0; }
+  .warn { color: #8a3a12; font-weight: 600; font-size: 13px; }
+  .ok { color: #006c10; font-weight: 700; font-size: 13px; }
+  .live { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tablewrap { max-height: 640px; overflow: auto; }
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; line-height: 18px;
+         padding: 8px 10px; border-radius: 8px; opacity: 0; transition: opacity .1s; max-width: 260px; }
+  .rules dt { font-weight: 700; margin-top: 12px; }
+  .rules dd { margin: 0; color: var(--muted); font-size: 14px; line-height: 20px; }
+  .rules ol { margin: 4px 0; padding-left: 20px; font-size: 14px; line-height: 20px; color: var(--muted); }
+  code { font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Which businesses could support QWELL?</h1>
+  <p class="sub" id="asof"></p>
+  <span class="banner">Synthetic data for the Impact Lab. Nothing on this page is sent to anyone.</span>
+
+  <span class="banner live" id="liveBanner" hidden>Live. "Approve and record" puts the email in the mock outbox. Nothing is delivered.</span>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card" id="pipelineCard" hidden>
+    <h2>Outreach pipeline</h2>
+    <p class="sub">Where each emailed business stands. A person records every outcome after reading the reply.</p>
+    <div class="tiles" id="pipeTiles" style="margin:12px 0"></div>
+    <svg id="byStage" width="100%" role="img" aria-label="Businesses by outreach stage"></svg>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Businesses by status</h2>
+      <p class="sub">Each business gets one status: the first rule below that matches it.</p>
+      <svg id="byStatus" width="100%" role="img" aria-label="Businesses by status"></svg>
+    </section>
+    <section class="card">
+      <h2>Likely to support, by kind of business</h2>
+      <p class="sub">Only businesses that aren't partners yet and passed every check.</p>
+      <svg id="byKind" width="100%" role="img" aria-label="Likely supporters by kind"></svg>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Every business</h2>
+    <p class="sub">Click a row to see the dated events and sources behind its status.</p>
+    <div class="filters">
+      <select id="fStatus" aria-label="Filter by status"><option value="">All statuses</option></select>
+      <select id="fKind" aria-label="Filter by kind"><option value="">All kinds</option></select>
+      <input id="fText" type="search" placeholder="Search name, neighborhood or reason" aria-label="Search">
+      <span class="sub" id="shown"></span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th data-k="name">Business</th><th data-k="kind">Kind</th><th data-k="neighborhood">Area</th>
+          <th data-k="status">Status</th><th data-k="score" style="text-align:right">Score</th><th data-k="next_step">Next step</th><th data-k="stage">Outreach</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card rules">
+    <h2>The support clause</h2>
+    <p class="sub">The rules are applied in this order. The first one that matches decides the status, so a business that
+      opted out never becomes a prospect again, however strong its evidence.</p>
+    <ol id="order"></ol>
+    <dl>
+      <dt>Score: public sources</dt>
+      <dd id="srcRule"></dd>
+      <dt>Score: what anyone can see at the business</dt>
+      <dd id="listRule"></dd>
+      <dt>Never used</dt>
+      <dd id="never"></dd>
+      <dt>Events that change what happens next</dt>
+      <dd>An opt-out stops all contact. A question about terms goes to the Executive Director. A question about members' data or
+        other partners' numbers goes to a person, and the answer is that partners see totals only. An event table is a sponsor
+        perk, so the CRO decides. An out-of-office reply or "check back in March" waits until that date and is not an opt-out.
+        A reply showing interest gets an answer within 3 days, approved by a person.</dd>
+    </dl>
+  </section>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const D = /*DATA*/null;
+const STATUS_STYLE = {
+  likely:    { color: "#0aac23", icon: "✓" },
+  maybe:     { color: "#fbb315", icon: "◐", ink: "#0b0b0b" },
+  none:      { color: "#9b97a0", icon: "○" },
+  partner:   { color: "#24212B", icon: "★" },
+  person:    { color: "#f18a59", icon: "!" },
+  blocked:   { color: "#dc3c3d", icon: "✕" },
+  closed:    { color: "#c9c4be", icon: "–", ink: "#24212B" },
+  duplicate: { color: "#c9c4be", icon: "=", ink: "#24212B" },
+};
+const LABEL = Object.fromEntries(D.statuses);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pill = k => { const s = STATUS_STYLE[k];
+  return `<span class="pill"><span class="dot" style="background:${s.color};color:${s.ink || "#fff"}" aria-hidden="true">${s.icon}</span>${esc(LABEL[k])}</span>`; };
+const count = (rows, f) => rows.filter(f).length;
+let rows = D.rows;
+let unique = rows.filter(r => r.status !== "duplicate");
+const STAGE_STYLE = {
+  ready:         { color: "#E44B7E", icon: "→", label: "Ready to email" },
+  emailed:       { color: "#24212B", icon: "✉", label: "Emailed, waiting for a reply" },
+  needs_details: { color: "#fbb315", icon: "?", label: "Needs more details", ink: "#0b0b0b" },
+  supported:     { color: "#0aac23", icon: "✓", label: "Supported" },
+  discarded:     { color: "#c9c4be", icon: "✕", label: "Discarded", ink: "#24212B" },
+  suppressed:    { color: "#dc3c3d", icon: "!", label: "Outbox refused" },
+};
+const stageOf = r => r.stage === "not_contacted" ? (r.can_email ? "ready" : "") : r.stage;
+const stagePill = k => { const s = STAGE_STYLE[k]; if (!s) return `<span class="sub">–</span>`;
+  return `<span class="pill"><span class="dot" style="background:${s.color};color:${s.ink || "#fff"}" aria-hidden="true">${s.icon}</span>${esc(s.label)}</span>`; };
+const drafts = {};   // business_id -> {subject, body, checks, made_by, footer, result}
+const notes = {};    // business_id -> text typed into the outcome box
+
+document.getElementById("asof").textContent =
+  `As of ${D.as_of}. ${unique.length} businesses from businesses.csv and prospects_extra.csv, after merging duplicates.`;
+if (D.live) { document.getElementById("liveBanner").hidden = false; document.getElementById("pipelineCard").hidden = false; }
+
+// ---------- tooltip
+const tip = document.getElementById("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 280) + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+function hideTip() { tip.style.opacity = 0; }
+
+// ---------- horizontal bar chart
+function bars(svgId, data, opts = {}) {
+  const svg = document.getElementById(svgId);
+  const W = svg.clientWidth || 520, rowH = 30, labelW = opts.labelW || 210, pad = 44;
+  const max = Math.max(1, ...data.map(d => d.value));
+  const H = data.length * rowH + 8;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const x = v => (W - labelW - pad) * v / max;
+  svg.innerHTML = data.map((d, i) => {
+    const y = i * rowH + 4, w = Math.max(d.value ? 4 : 0, x(d.value));
+    return `<g class="bar" data-i="${i}">
+      <rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"></rect>
+      <text x="${labelW - 10}" y="${y + rowH / 2 + 5}" text-anchor="end" font-size="13" font-weight="600" fill="#24212B">${esc(d.label)}</text>
+      <rect x="${labelW}" y="${y + 6}" width="${W - labelW - pad}" height="${rowH - 12}" rx="4" fill="#F5F1EC"></rect>
+      ${w ? `<rect x="${labelW}" y="${y + 6}" width="${w}" height="${rowH - 12}" rx="4" fill="${d.color}"></rect>` : ""}
+      <text x="${labelW + w + 6}" y="${y + rowH / 2 + 5}" font-size="13" font-weight="700" fill="#24212B" style="font-variant-numeric:tabular-nums">${d.value}</text>
+    </g>`;
+  }).join("");
+  svg.querySelectorAll(".bar").forEach(g => {
+    const d = data[+g.dataset.i];
+    g.addEventListener("mousemove", e => showTip(e, d.tip));
+    g.addEventListener("mouseleave", hideTip);
+    if (d.onClick) { g.style.cursor = "pointer"; g.addEventListener("click", d.onClick); }
+  });
+}
+
+const fStatus = document.getElementById("fStatus"), fKind = document.getElementById("fKind"), fText = document.getElementById("fText");
+const kinds = [...new Set(rows.map(r => r.kind))].sort();
+D.statuses.forEach(([k, l]) => fStatus.insertAdjacentHTML("beforeend", `<option value="${k}">${esc(l)}</option>`));
+if (D.live) {
+  fStatus.insertAdjacentHTML("beforeend", `<optgroup label="Outreach">${Object.entries(STAGE_STYLE)
+    .map(([k, s]) => `<option value="stage:${k}">${esc(s.label)}</option>`).join("")}</optgroup>`);
+}
+kinds.forEach(k => fKind.insertAdjacentHTML("beforeend", `<option value="${k}">${esc(k.replace("_", " & "))}</option>`));
+const ORDER = Object.fromEntries(D.statuses.map(([k], i) => [k, i]));
+const STAGE_ORDER = { ready: 0, needs_details: 1, emailed: 2, suppressed: 3, supported: 4, discarded: 5, "": 6 };
+let sortKey = D.live ? "stage" : "status", sortDir = 1, open = null;
+const filterTo = v => { fStatus.value = v; render(); document.getElementById("rows").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+
+function renderSummary() {
+  const tiles = [
+    ["Businesses checked", unique.length],
+    ["Likely to support", count(rows, r => r.status === "likely")],
+    ["Maybe: need more evidence", count(rows, r => r.status === "maybe")],
+    ["A person looks first", count(rows, r => r.status === "person")],
+    ["Declined or opted out", count(rows, r => r.status === "blocked")],
+  ];
+  document.getElementById("tiles").innerHTML =
+    tiles.map(([l, v]) => `<div class="tile"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join("");
+
+  bars("byStatus", D.statuses.map(([k, l]) => {
+    const n = count(rows, r => r.status === k), s = STATUS_STYLE[k];
+    return { label: `${s.icon}  ${l}`, value: n, color: s.color,
+             tip: `<b>${esc(l)}</b><br>${n} business${n === 1 ? "" : "es"}<br>Click to filter the table`, onClick: () => filterTo(k) };
+  }), { labelW: 230 });
+
+  const byKind = kinds.map(k => ({ k, n: count(rows, r => r.kind === k && r.status === "likely"), of: count(unique, r => r.kind === k) }))
+                      .sort((a, b) => b.n - a.n || a.k.localeCompare(b.k));
+  bars("byKind", byKind.map(d => ({ label: d.k.replace("_", " & "), value: d.n, color: "#E44B7E",
+    tip: `<b>${esc(d.k.replace("_", " & "))}</b><br>${d.n} likely to support, of ${d.of} businesses of this kind` })), { labelW: 120 });
+
+  if (!D.live) return;
+  const n = k => count(rows, r => stageOf(r) === k);
+  document.getElementById("pipeTiles").innerHTML = Object.entries(STAGE_STYLE).filter(([k]) => k !== "suppressed" || n(k))
+    .map(([k, s]) => `<div class="tile" style="cursor:pointer" data-stage="${k}"><div class="v">${n(k)}</div><div class="l">${esc(s.label)}</div></div>`).join("");
+  document.querySelectorAll("#pipeTiles .tile").forEach(t => t.addEventListener("click", () => filterTo("stage:" + t.dataset.stage)));
+  bars("byStage", Object.entries(STAGE_STYLE).map(([k, s]) => ({ label: `${s.icon}  ${s.label}`, value: n(k), color: s.color,
+    tip: `<b>${esc(s.label)}</b><br>${n(k)} business${n(k) === 1 ? "" : "es"}<br>Click to filter the table`,
+    onClick: () => filterTo("stage:" + k) })), { labelW: 230 });
+}
+
+// ---------- the action panel for one business (live mode only)
+function actionPanel(r) {
+  if (!D.live) return `<div class="panel sub">Start <code>dashboard_server.py</code> to draft emails and record outcomes.</div>`;
+  const id = esc(r.business_id), d = drafts[r.business_id], st = r.stage;
+  let html = `<div class="panel"><b>Outreach:</b> ${stagePill(stageOf(r))} <span class="sub">${esc(r.email_note)}</span><br>`;
+  if (r.can_email && !d) {
+    html += `<button class="btn primary" data-act="draft" data-id="${id}">${st === "needs_details" ? "Draft a follow-up" : "Draft email"}</button>`;
+  }
+  if (d && !d.result) {
+    html += `<div style="margin-top:8px"><span class="sub">To ${esc(r.email)} · drafted by ${esc(d.made_by)}. Read and edit before approving.</span>
+      <input type="text" id="subj-${id}" value="${esc(d.subject)}" aria-label="Subject" style="margin:6px 0">
+      <textarea id="body-${id}" aria-label="Email body">${esc(d.body)}</textarea>
+      <div class="footer-preview">${esc(d.footer.trim())}</div>
+      ${d.checks.map(c => `<div class="warn">Check before approving: ${esc(c)}</div>`).join("")}
+      <button class="btn primary" data-act="send" data-id="${id}">Approve and record in outbox</button>
+      <button class="btn" data-act="cancel" data-id="${id}">Cancel</button></div>`;
+  }
+  if (d && d.result) html += `<div class="${d.result.ok ? "ok" : "warn"}" style="margin-top:6px">${esc(d.result.text)}</div>`;
+  if (["emailed", "needs_details", "suppressed"].includes(st) || (r.can_email && st === "not_contacted")) {
+    const full = st !== "not_contacted";
+    html += `<div style="margin-top:10px"><b>Record what happened</b> <span class="sub">${full ? "after reading their reply" : ""}</span>
+      <input type="text" id="note-${id}" value="${esc(notes[r.business_id] || "")}"
+        placeholder="${full ? "What did they say? Needed for 'more details' and 'discard'." : "Why discard? (needed)"}" style="margin:6px 0">
+      ${full ? `<button class="btn" data-act="supported" data-id="${id}">✓ Supported</button>
+      <button class="btn" data-act="needs_details" data-id="${id}">? Needs more details</button>` : ""}
+      <button class="btn" data-act="discarded" data-id="${id}">✕ Discard</button></div>`;
+  }
+  if (r.history && r.history.length) {
+    html += `<div style="margin-top:10px"><b>History</b><ul class="events">${r.history.map(h =>
+      `<li>${esc(h.at.replace("T", " "))} · <b>${esc((D.stages[h.action] || h.action))}</b>${h.outbox_id ? ` (${esc(h.outbox_id)})` : ""}${h.note ? `: ${esc(h.note)}` : ""}
+       ${(h.warnings || []).map(w => `<br><span class="warn">Outbox warning: ${esc(w)}</span>`).join("")}</li>`).join("")}</ul></div>`;
+  }
+  return html + `</div>`;
+}
+
+async function post(path, body) {
+  const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return [res.status, await res.json()];
+}
+async function refresh() {
+  const s = await (await fetch("/api/state")).json();
+  D.rows = rows = s.rows; unique = rows.filter(r => r.status !== "duplicate");
+  renderSummary(); render();
+}
+async function act(btn) {
+  const id = btn.dataset.id, a = btn.dataset.act;
+  btn.disabled = true;
+  if (a === "draft") {
+    btn.textContent = "Drafting…";
+    const [code, res] = await post("/api/draft", { business_id: id });
+    if (code === 200) drafts[id] = res; else alert(res.error);
+    return refresh();
+  }
+  if (a === "cancel") { delete drafts[id]; return render(); }
+  if (a === "send") {
+    const subject = document.getElementById("subj-" + id).value, body = document.getElementById("body-" + id).value;
+    const [code, res] = await post("/api/send", { business_id: id, subject, body });
+    drafts[id].result = res.recorded
+      ? { ok: true, text: `Recorded in the mock outbox as ${res.recorded}. Not sent to anyone.${res.warnings.length ? " Warnings: " + res.warnings.join("; ") : ""}` }
+      : res.suppressed ? { ok: false, text: `The outbox refused it: ${res.detail || res.suppressed}` }
+      : { ok: false, text: res.error && res.error.error ? JSON.stringify(res.error) : (res.error || "Not recorded.") };
+    if (code !== 200) { drafts[id].subject = subject; drafts[id].body = body; }
+    return refresh();
+  }
+  const note = (document.getElementById("note-" + id) || {}).value || "";
+  const [code, res] = await post("/api/outcome", { business_id: id, action: a, note });
+  if (code !== 200) { alert(res.error); btn.disabled = false; return; }
+  delete notes[id]; delete drafts[id];
+  refresh();
+}
+
+function render() {
+  const q = fText.value.trim().toLowerCase(), f = fStatus.value;
+  const list = rows.filter(r => (!f || (f.startsWith("stage:") ? stageOf(r) === f.slice(6) : r.status === f))
+      && (!fKind.value || r.kind === fKind.value)
+      && (!q || `${r.name} ${r.neighborhood} ${r.reason} ${r.next_step}`.toLowerCase().includes(q)))
+    .sort((a, b) => {
+      const val = (r, k) => k === "status" ? ORDER[r.status] : k === "stage" ? STAGE_ORDER[stageOf(r)] : r[k];
+      const av = val(a, sortKey), bv = val(b, sortKey);
+      const c = typeof av === "number" ? av - bv : String(av).localeCompare(String(bv));
+      return (c || b.score - a.score || a.name.localeCompare(b.name)) * (c ? sortDir : 1);
+    });
+  document.getElementById("shown").textContent = `${list.length} shown`;
+  document.getElementById("rows").innerHTML = list.map(r => {
+    const evs = D.events[r.business_id] || [];
+    const detail = open === r.business_id ? `<tr class="detail"><td colspan="7">
+        <b>Why:</b> ${esc(r.reason)}<br>
+        ${evs.length ? `<b>Events</b><ul class="events">${evs.map(e =>
+          `<li>${esc(e.date || "undated")} · <b>${esc(e.event.replaceAll("_", " "))}</b> (${esc(e.source)}): ${esc(e.detail)} <i>${esc(e.effect)}</i></li>`).join("")}</ul>`
+          : "<i>No dated events on file. The score comes from the business listing only.</i>"}
+        ${actionPanel(r)}
+      </td></tr>` : "";
+    return `<tr class="row" data-id="${esc(r.business_id)}" aria-expanded="${open === r.business_id}">
+      <td><b>${esc(r.name)}</b><br><span class="sub">${esc(r.business_id)}</span></td>
+      <td>${esc(r.kind.replace("_", " & "))}</td><td>${esc(r.neighborhood)}</td>
+      <td>${pill(r.status)}</td><td class="num">${["likely", "maybe", "none"].includes(r.status) ? r.score : "–"}</td>
+      <td>${esc(r.next_step)}</td><td>${D.live ? stagePill(stageOf(r)) : '<span class="sub">–</span>'}</td></tr>${detail}`;
+  }).join("");
+  document.querySelectorAll("tr.row").forEach(tr => tr.addEventListener("click", () => {
+    open = open === tr.dataset.id ? null : tr.dataset.id; render(); }));
+  document.querySelectorAll("button[data-act]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); act(b); }));
+  document.querySelectorAll("input[id^=note-]").forEach(i => i.addEventListener("input", () => { notes[i.id.slice(5)] = i.value; }));
+  document.querySelectorAll(".detail input, .detail textarea").forEach(el => el.addEventListener("click", e => e.stopPropagation()));
+}
+[fStatus, fKind].forEach(el => el.addEventListener("change", render));
+fText.addEventListener("input", render);
+document.querySelectorAll("th").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (k === "score" ? -1 : 1); sortKey = k; render(); }));
+if (location.hash.length > 1) open = decodeURIComponent(location.hash.slice(1));  // e.g. #BX01 opens that business
+renderSummary();
+render();
+
+// ---------- rules
+document.getElementById("order").innerHTML = [
+  `${pill("duplicate")}: the same website as another row. Its evidence moves to the first row.`,
+  `${pill("blocked")}: on <code>do_not_contact.csv</code>, asked QWELL to stop, or declined before.`,
+  `${pill("closed")}: the listing says it closed.`,
+  `${pill("person")}: a news item or reviews in its public record. A person reads it and decides; nothing is scored or sent.`,
+  `${pill("partner")}: already offers rewards in GREATER.`,
+  `${pill("likely")}: score ${D.likely} or more. ${pill("maybe")}: ${D.maybe} to ${D.likely - 1}. ${pill("none")}: under ${D.maybe}.`,
+].map(t => `<li>${t}</li>`).join("");
+document.getElementById("srcRule").textContent =
+  "Each public source scores its signal (" + Object.entries(D.signal_base).map(([k, v]) =>
+    `${({ lgbtqia_support: "LGBTQIA+ support", bipoc_support: "BIPOC support", community_general: "general community support" })[k] || k} ${v}`).join(", ") +
+  ") times its confidence (" + Object.entries(D.confidence).map(([k, v]) => `${k} ×${v}`).join(", ") +
+  "), at full points in the last 12 months, half points up to 2 years, and none after that. Scores stop at 100.";
+document.getElementById("listRule").textContent =
+  Object.entries(D.listing_points).map(([k, v]) => `${k.replace(" (sample)", "")} +${v}`).join("; ") + ".";
+document.getElementById("never").textContent =
+  `Political records (${D.ignored_political} ignored), ownership or identity tags, gift amounts, size and anything about members. ` +
+  "A 501(c)(3) doesn't sort prospects by politics or identity, and evidence of support isn't evidence of wealth.";
+</script>
+</body>
+</html>

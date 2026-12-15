@@ -1,0 +1,34 @@
+{
+  "BX01": [
+    {
+      "at": "2026-12-14T19:11:40",
+      "action": "emailed",
+      "note": "Your sponsorship overview for Juniper Co-op",
+      "by": "follow-up agent, approved by a person",
+      "outbox_id": "OB-0001",
+      "warnings": []
+    }
+  ],
+  "B0095": [
+    {
+      "at": "2026-12-14T19:14:35",
+      "action": "emailed",
+      "note": "Thank you for your trans and nonbinary open gym hour",
+      "outbox_id": "OB-0002",
+      "warnings": [
+        "no_consent_on_record: nothing says this person agreed to fundraising_appeals; a person should decide"
+      ]
+    }
+  ],
+  "B0086": [
+    {
+      "at": "2026-12-14T19:20:15",
+      "action": "emailed",
+      "note": "Thank you for showing up at Eastside Pride Market",
+      "outbox_id": "OB-0003",
+      "warnings": [
+        "no_consent_on_record: nothing says this person agreed to fundraising_appeals; a person should decide"
+      ]
+    }
+  ]
+}
